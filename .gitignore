@@ -1,0 +1,4 @@
+local-evidence/
+local_*.csv
+*.kdbx
+*.key

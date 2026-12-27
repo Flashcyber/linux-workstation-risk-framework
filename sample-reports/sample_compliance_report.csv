@@ -1,0 +1,6 @@
+timestamp_utc,host_identifier,risk_id,control_id,check_name,status,evidence_detail
+2026-12-27T00:00:00Z,<WORKSTATION_HOST>,RSK-01,NIST SP 800-53 AC-6 / CIS 5.3,Local Script DAC Permissions & Sudoers Scope,PASS,Verified 0700 owner-only permissions on killswitch script and binary-scoped NOPASSWD sudoers rules.
+2026-12-27T00:00:00Z,<WORKSTATION_HOST>,RSK-02,"NIST SP 800-53 SC-7, CM-7",Application Firewall Fail-Closed Default & Scoped Rules,PASS,OpenSnitch daemon active with DefaultAction='deny'; zero blanket python3/perl/curl/wget allow-always rules.
+2026-12-27T00:00:00Z,<WORKSTATION_HOST>,RSK-03,NIST SP 800-53 SC-7(5) / CIS 3.5,Host Firewall Inbound Subnet Scoping & Default Policy,PASS,UFW active; all inbound local service ports scoped strictly to trusted LAN CIDR and overlay mesh interface.
+2026-12-27T00:00:00Z,<WORKSTATION_HOST>,RSK-04,"NIST SP 800-53 SC-8, AC-4",VPN Tunnel Integrity & Policy-Routing Hygiene,PASS,Verified zero residual split-tunnel bypass groups; only native WireGuard/overlay fwmark rules present.
+2026-12-27T00:00:00Z,<WORKSTATION_HOST>,RSK-05,"NIST SP 800-53 SC-28, MP-5",Full-Disk Encryption at Rest (LUKS2 Verification),PASS,Confirmed 2 active LUKS2 encrypted block volumes sealing root filesystem and keyfiles at rest.
