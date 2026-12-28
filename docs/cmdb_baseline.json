@@ -1,0 +1,99 @@
+{
+  "baseline_metadata": {
+    "baseline_id": "ZORIN-WKSTN-CMDB-v16",
+    "framework_alignment": ["NIST SP 800-53 CM-8", "NIST SP 800-53 CM-2", "CIS Linux Benchmark"],
+    "last_reviewed": "2026-12-27"
+  },
+  "approved_cis": [
+    {
+      "ci_id": "CI-SEC-01",
+      "name": "ufw",
+      "source_type": "apt",
+      "category": "Host Firewall",
+      "criticality": "Critical",
+      "owner": "System Owner / Security Engineer",
+      "nist_control": "SC-7 / SC-7(5)",
+      "description": "Stateful host firewall enforcing default-deny incoming and kill-switch egress policies."
+    },
+    {
+      "ci_id": "CI-SEC-02",
+      "name": "opensnitch",
+      "source_type": "systemd",
+      "category": "Application Firewall",
+      "criticality": "Critical",
+      "owner": "System Owner / Security Engineer",
+      "nist_control": "SC-7 / CM-7",
+      "description": "eBPF/netfilter process-level outbound firewall enforcing fail-closed DefaultAction=deny."
+    },
+    {
+      "ci_id": "CI-SEC-03",
+      "name": "cryptsetup",
+      "source_type": "apt",
+      "category": "Cryptographic Storage",
+      "criticality": "Critical",
+      "owner": "System Owner / Security Engineer",
+      "nist_control": "SC-28 / MP-5",
+      "description": "LUKS2 full-disk encryption management utility protecting OS root and backup volumes at rest."
+    },
+    {
+      "ci_id": "CI-NET-01",
+      "name": "tailscaled",
+      "source_type": "systemd",
+      "category": "Overlay Mesh VPN",
+      "criticality": "High",
+      "owner": "System Owner / Security Engineer",
+      "nist_control": "SC-8 / AC-4",
+      "description": "Private WireGuard overlay mesh daemon providing authenticated peer access without public router ports."
+    },
+    {
+      "ci_id": "CI-IAM-01",
+      "name": "org.keepassxc.KeePassXC",
+      "source_type": "flatpak",
+      "category": "Credential Vault",
+      "criticality": "Critical",
+      "owner": "System Owner / Security Engineer",
+      "nist_control": "IA-5 / SC-28",
+      "description": "Offline sandboxed password and key database manager storing encrypted KDBX credentials locally."
+    },
+    {
+      "ci_id": "CI-GRC-01",
+      "name": "python3",
+      "source_type": "apt",
+      "category": "GRC Automation Runtime",
+      "criticality": "High",
+      "owner": "System Owner / Security Engineer",
+      "nist_control": "CA-7 / CM-2",
+      "description": "Core runtime executing zero-dependency posture auditing, CMDB drift checks, and GTK3 tooling."
+    },
+    {
+      "ci_id": "CI-GRC-02",
+      "name": "git",
+      "source_type": "apt",
+      "category": "Version Control & Evidence",
+      "criticality": "High",
+      "owner": "System Owner / Security Engineer",
+      "nist_control": "CM-3 / CM-5",
+      "description": "Distributed version control tracking declarative baselines, risk registers, and CI/CD gates."
+    },
+    {
+      "ci_id": "CI-GRC-03",
+      "name": "pandoc",
+      "source_type": "apt",
+      "category": "Offline Document Engineering",
+      "criticality": "Medium",
+      "owner": "System Owner / Security Engineer",
+      "nist_control": "SI-12",
+      "description": "Offline universal document converter translating Markdown SOPs to DOCX without cloud upload."
+    },
+    {
+      "ci_id": "CI-OPS-01",
+      "name": "rsync",
+      "source_type": "apt",
+      "category": "Encrypted Backup Pipeline",
+      "criticality": "High",
+      "owner": "System Owner / Security Engineer",
+      "nist_control": "CP-9",
+      "description": "Incremental file synchronization engine powering encrypted multi-tier drive backups."
+    }
+  ]
+}
