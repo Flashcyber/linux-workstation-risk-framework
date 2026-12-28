@@ -1,6 +1,6 @@
-# Risk-Driven Linux Workstation Hardening & GRC Audit Framework
+# Risk-Driven Linux Workstation Hardening, GRC Audit & CMDB-as-Code Framework
 
-> **Portfolio Artifact Notice:** This clean-room engineering framework demonstrates how to assess, remediate, and continuously audit a hardened Linux desktop/workstation environment using a **5x5 Qualitative Risk Matrix (NIST SP 800-30 / ISO 27005)** mapped directly to **NIST SP 800-53 Rev. 5** and **CIS Linux Benchmark** technical controls. All host-specific identifiers are parameterized for safe public replication across Ubuntu 24.04 / Zorin OS / Debian workstations.
+> **Portfolio Artifact Notice:** This clean-room engineering framework demonstrates how to assess, remediate, and continuously audit a hardened Linux desktop/workstation environment using a **5x5 Qualitative Risk Matrix (NIST SP 800-30 / ISO 27005)** paired with a zero-dependency **CMDB-as-Code Inventory & Drift Detection engine (`NIST SP 800-53 CM-8 / CM-2`)** mapped directly to **NIST SP 800-53 Rev. 5** and **CIS Linux Benchmark** technical controls. All host-specific identifiers are parameterized for safe public replication across Ubuntu 24.04 / Zorin OS / Debian workstations.
 
 ---
 
@@ -12,6 +12,7 @@ Rather than publishing a monolithic, unorganized list of system tweaks, this rep
 2. **Map to Authoritative Control Frameworks:** Link every identified risk to concrete **NIST SP 800-53 Rev. 5** and **CIS Linux Benchmark** controls.
 3. **Implement Least-Privilege & Fail-Closed Mitigations:** Remediate each finding across four defense-in-depth layers—**Storage at Rest (LUKS2)**, **Kernel Packet Filtering (UFW)**, **Application Egress Filtering (OpenSnitch)**, and **Local Access Control (DAC / `sudoers`)**.
 4. **Verify Residual Risk via Deterministic CLI Audits:** Re-score residual risk after control implementation and capture read-only command evidence suitable for automated CI/CD or local compliance reporting.
+5. **Enforce Configuration Management (`CMDB-as-Code`):** Discover local APT, Flatpak, and systemd Configuration Items (CIs) against a declarative JSON baseline (`docs/cmdb_baseline.json`) to detect configuration drift while isolating full host SBOMs from sanitized public evidence.
 
 ### Overall Risk Reduction Summary (Baseline vs. Hardened Posture)
 * **Mean Inherent Risk Score:** `2.83` Probability (Medium) x `3.50` Impact (High) -> **Moderate / Severe**
@@ -73,7 +74,22 @@ grep -rnE '([0-9]{1,3}\.){3}[0-9]{1,3}|[0-9a-f]{8}-[0-9a-f]{4}' docs/ sample-rep
 
 ---
 
-## 5. Multi-Post GitHub Portfolio Roadmap (Modular Publishing Strategy)
+## 5. CMDB-as-Code Inventory & Drift Detection (`NIST SP 800-53 CM-8 / CM-2`)
+
+Enterprise ITSM platforms (such as ServiceNow CMDB) track Configuration Items (CIs), ownership, criticality, and baseline compliance across endpoints. This repository implements an open-source, **CMDB-as-Code** equivalent tailored for security engineering without heavy database daemons or third-party dependencies:
+
+* **Declarative CI Baseline (`docs/cmdb_baseline.json`):** Defines approved security, storage, networking, and GRC engineering CIs (`CI-SEC-01` through `CI-OPS-01`) mapped to **NIST SP 800-53 CM-8 / CM-2**, `SC-7`, `SC-28`, `IA-5`, and `CP-9`.
+* **Zero-Dependency Discovery & Drift Engine (`scripts/cmdb_inventory.py`):** Queries native Linux registries (`dpkg-query`, `flatpak list`, and `systemctl`) in read-only mode (`shell=False`, zero root privileges required) to evaluate live state (`COMPLIANT` vs. `DRIFT`).
+* **Dual-Output Anti-Reconnaissance OPSEC:**
+  * **Full Local Host Inventory (`local-evidence/local_cmdb_full.csv`):** Captures the complete, unfiltered host bill of materials (all ~2,600+ APT packages, Flatpak apps, and systemd units with exact versions) strictly inside `.gitignore`-protected `local-evidence/`.
+  * **Sanitized Public Baseline Report (`sample-reports/sample_cmdb_baseline.csv`):** Exports only curated architectural baseline CIs with abstracted `major.minor.x` version posture and scrubbed identifiers for safe GitHub CI/CD verification.
+
+```bash
+# Run CMDB-as-Code discovery & baseline drift check
+python3 scripts/cmdb_inventory.py
+```
+
+## 6. Multi-Post GitHub Portfolio Roadmap (Modular Publishing Strategy)
 
 Instead of uploading a single massive workstation dump, break this architecture into **four focused, high-signal GitHub repositories/modules** that mirror real GRC & Security Engineering workflows:
 
