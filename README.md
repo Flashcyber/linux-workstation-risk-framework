@@ -95,16 +95,3 @@ Enterprise ITSM platforms (such as ServiceNow CMDB) track Configuration Items (C
 # Run CMDB-as-Code discovery & baseline drift check
 python3 scripts/cmdb_inventory.py
 ```
-
-## 6. Multi-Post GitHub Portfolio Roadmap (Modular Publishing Strategy)
-
-Instead of uploading a single massive workstation dump, break this architecture into **four focused, high-signal GitHub repositories/modules** that mirror real GRC & Security Engineering workflows:
-
-1. **Module 1 (Foundation — GRC & Risk Assessment):** `linux-workstation-risk-framework`
-   * *Contents:* This Risk Assessment Matrix (`.xlsx` + `.md`), the 5x5 scoring methodology, and a read-only `audit_posture.py` script generating sanitized CSV compliance evidence.
-2. **Module 2 (Network Security — DNS & VPN Leak Engineering):** `linux-dns-vpn-audit`
-   * *Contents:* Automated Python DNS/VPN leak auditor (`audit_dns.py`), packet-capture verification (`tcpdump` on physical NIC vs. WireGuard tunnel), and YAML control mappings (`NIST SC-7 / SC-8`).
-3. **Module 3 (Host Hardening — Egress & Privilege Boundaries):** `opensnitch-ufw-defense-in-depth`
-   * *Contents:* Sanitized OpenSnitch JSON rule templates (compound `process.path` + `process.command` patterns), UFW subnet-scoping patterns, and least-privilege `sudoers` hardening guide.
-4. **Module 4 (Data Protection — LUKS2 Cryptographic Storage & Backup Pipeline):** `luks2-tiered-backup-architecture`
-   * *Contents:* Parameterized `/etc/crypttab` auto-unlock pattern (sealed by encrypted root), header backup procedure, and `systemd-inhibit` + `rsync` integrity workflow.
