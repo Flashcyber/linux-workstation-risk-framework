@@ -17,8 +17,9 @@ jobs:
           python-version: '3.12'
       - name: Check Python syntax & CLI help
         run: |
-          python3 -m py_compile scripts/audit_posture.py
+          python3 -m py_compile scripts/audit_posture.py scripts/cmdb_inventory.py
           python3 scripts/audit_posture.py --help
-      - name: Verify zero PII/IP leaks in committed reports
-        run: |
-          ! grep -rnE "wayne|192\.168\.|100\.106\.|100\.112\.|dc9b233e|8e6752bd|Wayne_2T" README.md scripts/ sample-reports/
+      - name: Run regression tests
+        run: python3 -m unittest discover -s tests
+      - name: Check publishable files for private identifiers
+        run: python3 scripts/audit_posture.py --leak-check

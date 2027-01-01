@@ -23,6 +23,8 @@ import subprocess
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+from audit_posture import sanitize_text
+
 
 def run_cmd(cmd: List[str]) -> Tuple[int, str]:
     """Execute a read-only command safely without shell=True."""
@@ -37,27 +39,6 @@ def run_cmd(cmd: List[str]) -> Tuple[int, str]:
         return proc.returncode, (proc.stdout or "").strip()
     except Exception as exc:
         return 1, f"ERROR: {exc}"
-
-
-def sanitize_text(raw: str, username: str, hostname: str) -> str:
-    """Scrub usernames, hostnames, IPs, UUIDs, and custom volume labels."""
-    text = raw
-    if username:
-        text = re.sub(rf"\b{re.escape(username)}\b", "<USER>", text)
-    if hostname:
-        text = text.replace(hostname, "<WORKSTATION_HOST>")
-    text = re.sub(
-        r"\b(?!127\.0\.0\.1\b)(?:\d{1,3}\.){3}\d{1,3}(?:/\d{1,2})?\b",
-        "<REDACTED_CIDR_OR_IP>",
-        text,
-    )
-    text = re.sub(
-        r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b",
-        "<LUKS_UUID>",
-        text,
-    )
-    text = re.sub(r"[A-Za-z0-9_]+_[0-9]+T_[A-Za-z0-9_]+", "<ENCRYPTED_VOLUME_LABEL>", text)
-    return " ".join(text.split())
 
 
 def abstract_version(raw_version: str) -> str:

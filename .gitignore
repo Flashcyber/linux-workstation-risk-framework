@@ -2,3 +2,5 @@ local-evidence/
 local_*.csv
 *.kdbx
 *.key
+__pycache__/
+*.pyc

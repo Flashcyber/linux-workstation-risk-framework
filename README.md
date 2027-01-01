@@ -15,9 +15,9 @@ Rather than publishing a monolithic, unorganized list of system tweaks, this rep
 5. **Enforce Configuration Management (`CMDB-as-Code`):** Discover local APT, Flatpak, and systemd Configuration Items (CIs) against a declarative JSON baseline (`docs/cmdb_baseline.json`) to detect configuration drift while isolating full host SBOMs from sanitized public evidence.
 
 ### Overall Risk Reduction Summary (Baseline vs. Hardened Posture)
-* **Mean Inherent Risk Score:** `2.83` Probability (Medium) x `3.50` Impact (High) -> **Moderate / Severe**
-* **Mean Residual Risk Score:** `1.33` Probability (Very Low) x `2.50` Impact (Medium) -> **Sustainable**
-* **Critical / Severe Risks Eliminated:** `100%` (All 3 `Severe` inherent risks reduced to `Sustainable` or `Moderate` residual posture).
+* **Mean Inherent Risk Score:** `3.00` Probability (Medium) x `3.83` Impact (High) -> **Severe**
+* **Mean Residual Risk Score:** `1.17` Probability (Very Low) x `2.83` Impact (Medium) -> **Sustainable**
+* **Critical / Severe Risks Reduced:** All 4 (2 `Critical`, 2 `Severe`) are reduced to a `Sustainable` or `Moderate` residual rating.
 
 ---
 
@@ -30,8 +30,8 @@ To eliminate subjective guesswork when prioritizing workstation hardening tasks,
 | **Very High (5)** | Moderate | Severe | Severe | Critical | Critical |
 | **High (4)** | Sustainable | Moderate | Severe | **Critical** | Critical |
 | **Medium (3)** | Sustainable | Moderate | **Moderate** | **Severe** | Critical |
-| **Low (2)** | Sustainable | Sustainable | Moderate | **Severe** | **Critical** |
-| **Very Low (1)** | Sustainable | **Sustainable** | **Moderate** | **Severe** | Severe |
+| **Low (2)** | Sustainable | Sustainable | **Moderate** | Severe | **Critical** |
+| **Very Low (1)** | Sustainable | **Sustainable** | **Sustainable** | **Moderate** | Severe |
 
 ---
 
@@ -40,11 +40,11 @@ To eliminate subjective guesswork when prioritizing workstation hardening tasks,
 | Risk ID | Risk Scenario & Threat Vector | Inherent Risk (P x I) | Implemented Technical & Administrative Controls | Residual Risk (P x I) | Framework Alignment |
 | :--- | :--- | :---: | :--- | :---: | :--- |
 | **RSK-01** | **Local Privilege Escalation via Overly Permissive Script ACLs & Sudoers Scope**<br>*Cause:* Automation scripts in `~/.local/bin/` set to `777` (`-rwxrwxrwx`) and `sudoers` rules scoped to `ALL=(ALL)`. | Medium x High<br>**(Severe)** | Restrict script DAC mode via `chmod 700` (`-rwx------`); restrict `/etc/sudoers.d/` `NOPASSWD` strictly to exact root-owned `/usr/sbin/ufw` subcommands (`0440` permissions, verified with `visudo -c`). | Very Low x Medium<br>**(Sustainable)** | NIST SP 800-53 **AC-6**<br>CIS Linux **5.3 / 6.1** |
-| **RSK-02** | **Silent Unauthorized Egress via Fail-Open Application Firewall & Interpreter Whitelists**<br>*Cause:* OpenSnitch `DefaultAction="allow"` plus blanket `allow-always` rules for `python3`, `perl`, `curl`, and `wget`. | High x High<br>**(Critical)** | Switch `DefaultAction` to `"deny"` in `/etc/opensnitchd/default-config.json`; purge blanket interpreter rules and stale rules; enforce compound rules matching both `process.path` AND `process.command`. | Low x Medium<br>**(Sustainable)** | NIST SP 800-53 **SC-7, CM-7** |
-| **RSK-03** | **Unintended LAN/Public Service Exposure via Broad `Anywhere` Inbound Rules**<br>*Cause:* Host firewall (UFW) allowing local media, discovery, and RPC ports (`8096`, `7359`, `1900`, `5353`, `1400`, `1443`, `1714:1764`) from `Anywhere`. | Medium x Medium<br>**(Moderate)** | Remove all `Anywhere` inbound rules; re-create inbound service rules scoped strictly to `<LAN_SUBNET>/24` and authenticated WireGuard mesh (`tailscale0`) with audit comments. | Very Low x Low<br>**(Sustainable)** | NIST SP 800-53 **SC-7(5)**<br>CIS Linux **3.5** |
-| **RSK-04** | **VPN Traffic Leak from Residual Policy-Based Split-Tunnel Artifacts**<br>*Cause:* Leftover custom `vpn-bypass` groups, `rt_tables` entries, or `nftables` mangle rules conflicting with OS kill switch rules. | Medium x High<br>**(Severe)** | Audit OS groups, `/etc/iproute2/rt_tables`, `/etc/nftables.conf`, and `ip rule show` to confirm zero custom bypass artifacts; enforce strict kill switch workflow (`KS: OFF -> Connect VPN -> KS: ON`). | Very Low x Medium<br>**(Sustainable)** | NIST SP 800-53 **SC-8, AC-4** |
-| **RSK-05** | **Physical Theft & Offline Keyfile Extraction from Boot Auto-Unlock Storage**<br>*Cause:* Secondary backup volume auto-unlocked via `/etc/crypttab` referencing `/root/<keyfile>.key`. | Low x Very High<br>**(Critical)** | Encrypt primary OS root (`nvme0n1p3`) with LUKS2 + LVM requiring an interactive boot passphrase so `/root` is sealed at rest; store 16 MB LUKS header backups across separate encrypted volumes. | Very Low x High<br>**(Moderate)** | NIST SP 800-53 **SC-28, MP-5** |
-| **RSK-06** | **Reconnaissance Blueprint Exposure via Unredacted Public/Cloud Documentation**<br>*Cause:* Publishing raw guides containing real usernames, LUKS UUIDs, private IPs, and vault file paths. | Medium x Medium<br>**(Moderate)** | Maintain separate local vs. sanitized public baselines; run pre-commit regex secret/PII scans and enforce `.gitignore` hygiene before every `git push`. | Very Low x Low<br>**(Sustainable)** | NIST SP 800-53 **CM-2, SI-12** |
+| **RSK-02** | **Silent Unauthorized Egress via Fail-Open Application Firewall & Interpreter Whitelists**<br>*Cause:* OpenSnitch `DefaultAction="allow"` plus blanket `allow-always` rules for `python3`, `perl`, `curl`, and `wget`. | High x High<br>**(Critical)** | Switch `DefaultAction` to `"deny"` in `/etc/opensnitchd/default-config.json`; purge blanket interpreter rules and stale rules; enforce compound rules matching both `process.path` AND `process.command`. | Low x Medium<br>**(Moderate)** | NIST SP 800-53 **SC-7, CM-7** |
+| **RSK-03** | **Unintended LAN/Public Service Exposure via Broad `Anywhere` Inbound Rules**<br>*Cause:* Host firewall (UFW) allowing local media, discovery, and RPC ports from `Anywhere`. | Medium x Medium<br>**(Moderate)** | Remove all `Anywhere` inbound rules; re-create inbound service rules scoped strictly to `<LAN_SUBNET>/24` and authenticated WireGuard mesh (`tailscale0`) with audit comments. | Very Low x Low<br>**(Sustainable)** | NIST SP 800-53 **SC-7(5)**<br>CIS Linux **3.5** |
+| **RSK-04** | **VPN Traffic Leak from Residual Policy-Based Split-Tunnel Artifacts**<br>*Cause:* Leftover custom `vpn-bypass` groups, `rt_tables` entries, or `nftables` mangle rules conflicting with OS kill switch rules. | Medium x High<br>**(Severe)** | Audit OS groups, `/etc/iproute2/rt_tables`, `/etc/nftables.conf`, and `ip rule show` to confirm zero custom bypass artifacts; enforce a documented kill switch workflow around VPN connection. | Very Low x Medium<br>**(Sustainable)** | NIST SP 800-53 **SC-8, AC-4** |
+| **RSK-05** | **Physical Theft & Offline Keyfile Extraction from Boot Auto-Unlock Storage**<br>*Cause:* Secondary backup volume auto-unlocked via `/etc/crypttab` referencing `/root/<keyfile>.key`. | Low x Very High<br>**(Critical)** | Encrypt the primary OS root with LUKS2 + LVM requiring an interactive boot passphrase so `/root` is sealed at rest; store 16 MB LUKS header backups across separate encrypted volumes. | Very Low x High<br>**(Moderate)** | NIST SP 800-53 **SC-28, MP-5** |
+| **RSK-06** | **Reconnaissance Blueprint Exposure via Unredacted Public/Cloud Documentation**<br>*Cause:* Publishing raw guides containing real usernames, LUKS UUIDs, private IPs, and vault file paths. | Medium x Medium<br>**(Moderate)** | Maintain separate local vs. sanitized public baselines; run a pre-commit and CI identifier scan (`audit_posture.py --leak-check`) and enforce `.gitignore` hygiene before every `git push`. | Very Low x Low<br>**(Sustainable)** | NIST SP 800-53 **CM-2, SI-12** |
 
 ---
 
@@ -69,7 +69,14 @@ ip rule show && getent group vpn-bypass || echo "Clean: no vpn-bypass group"
 lsblk -f
 
 # RSK-06: Pre-commit PII / IP / UUID sanitization check before pushing documentation to GitHub
-grep -rnE '([0-9]{1,3}\.){3}[0-9]{1,3}|[0-9a-f]{8}-[0-9a-f]{4}' docs/ sample-reports/ || echo "Clean: zero leaks detected"
+python3 scripts/audit_posture.py --leak-check
+```
+
+The automated auditor reports `PASS` only when every part of a check ran and met its criteria, `WARN` when part of it could not run or needs review, and `FAIL` otherwise. The public report is generated from the same results as the private one:
+
+```bash
+sudo -v && python3 scripts/audit_posture.py --local-out local-evidence/local_evidence.csv --public-out sample-reports/sample_compliance_report.csv
+python3 -m unittest discover -s tests
 ```
 
 ---
@@ -78,7 +85,7 @@ grep -rnE '([0-9]{1,3}\.){3}[0-9]{1,3}|[0-9a-f]{8}-[0-9a-f]{4}' docs/ sample-rep
 
 Enterprise ITSM platforms (such as ServiceNow CMDB) track Configuration Items (CIs), ownership, criticality, and baseline compliance across endpoints. This repository implements an open-source, **CMDB-as-Code** equivalent tailored for security engineering without heavy database daemons or third-party dependencies:
 
-* **Declarative CI Baseline (`docs/cmdb_baseline.json`):** Defines approved security, storage, networking, and GRC engineering CIs (`CI-SEC-01` through `CI-OPS-01`) mapped to **NIST SP 800-53 CM-8 / CM-2**, `SC-7`, `SC-28`, `IA-5`, and `CP-9`.
+* **Declarative CI Baseline (`docs/cmdb_baseline.json`):** Defines approved security, storage, networking, and GRC engineering CIs (`CI-SEC-01` through `CI-OPS-01`) mapped to **NIST SP 800-53 CM-8 / CM-2**, `SC-7`, `SC-28`, and `CP-9`.
 * **Zero-Dependency Discovery & Drift Engine (`scripts/cmdb_inventory.py`):** Queries native Linux registries (`dpkg-query`, `flatpak list`, and `systemctl`) in read-only mode (`shell=False`, zero root privileges required) to evaluate live state (`COMPLIANT` vs. `DRIFT`).
 * **Dual-Output Anti-Reconnaissance OPSEC:**
   * **Full Local Host Inventory (`local-evidence/local_cmdb_full.csv`):** Captures the complete, unfiltered host bill of materials (all ~2,600+ APT packages, Flatpak apps, and systemd units with exact versions) strictly inside `.gitignore`-protected `local-evidence/`.
@@ -94,7 +101,7 @@ python3 scripts/cmdb_inventory.py
 Instead of uploading a single massive workstation dump, break this architecture into **four focused, high-signal GitHub repositories/modules** that mirror real GRC & Security Engineering workflows:
 
 1. **Module 1 (Foundation — GRC & Risk Assessment):** `linux-workstation-risk-framework`
-   * *Contents:* This Risk Assessment Matrix (`.xlsx` + `.md`), the 5x5 scoring methodology, and a read-only `audit_posture.sh` script generating sanitized CSV compliance evidence.
+   * *Contents:* This Risk Assessment Matrix (`.xlsx` + `.md`), the 5x5 scoring methodology, and a read-only `audit_posture.py` script generating sanitized CSV compliance evidence.
 2. **Module 2 (Network Security — DNS & VPN Leak Engineering):** `linux-dns-vpn-audit`
    * *Contents:* Automated Python DNS/VPN leak auditor (`audit_dns.py`), packet-capture verification (`tcpdump` on physical NIC vs. WireGuard tunnel), and YAML control mappings (`NIST SC-7 / SC-8`).
 3. **Module 3 (Host Hardening — Egress & Privilege Boundaries):** `opensnitch-ufw-defense-in-depth`

@@ -46,16 +46,6 @@
       "description": "Private WireGuard overlay mesh daemon providing authenticated peer access without public router ports."
     },
     {
-      "ci_id": "CI-IAM-01",
-      "name": "org.keepassxc.KeePassXC",
-      "source_type": "flatpak",
-      "category": "Credential Vault",
-      "criticality": "Critical",
-      "owner": "System Owner / Security Engineer",
-      "nist_control": "IA-5 / SC-28",
-      "description": "Offline sandboxed password and key database manager storing encrypted KDBX credentials locally."
-    },
-    {
       "ci_id": "CI-GRC-01",
       "name": "python3",
       "source_type": "apt",
