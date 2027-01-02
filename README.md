@@ -1,5 +1,14 @@
 # Risk-Driven Linux Workstation Hardening, GRC Audit & CMDB-as-Code Framework
 
+**A risk register you can test.** This project links six workstation risks to NIST SP 800-53 and CIS controls, checks each one automatically, and publishes evidence with private details removed.
+
+**Short on time? Start here:**
+- [**Case study: When a PASS wasn't proof**](docs/case-study-audit-accuracy.md): how I found my own audit could pass checks it never ran, and what the rebuilt version caught
+- [**How I use AI to code**](docs/ai-assisted-development.md): what it does, the risks I'm managing and the checks I'm still building
+- [**Framework mapping**](docs/framework-mapping.md): how this work supports NIST CSF 2.0, ISO 27001:2022 and the NIST AI RMF, including the gaps
+- [**Latest audit results**](sample-reports/sample_compliance_report.csv): six controls, with the evidence behind each result
+- [**Risk register**](docs/Linux_Workstation_Risk_Assessment_Matrix.xlsx): scoring before and after controls (Excel)
+
 > **Portfolio Artifact Notice:** This clean-room engineering framework demonstrates how to assess, remediate, and continuously audit a hardened Linux desktop/workstation environment using a **5x5 Qualitative Risk Matrix (NIST SP 800-30 / ISO 27005)** paired with a zero-dependency **CMDB-as-Code Inventory & Drift Detection engine (`NIST SP 800-53 CM-8 / CM-2`)** mapped directly to **NIST SP 800-53 Rev. 5** and **CIS Linux Benchmark** technical controls. All host-specific identifiers are parameterized for safe public replication across Ubuntu 24.04 / Zorin OS / Debian workstations.
 
 ---
