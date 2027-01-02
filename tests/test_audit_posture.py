@@ -9,6 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import audit_posture as ap  # noqa: E402
+import cmdb_inventory as cmdb  # noqa: E402
 
 IP = ".".join(["100", "99", "1", "2"])
 LAN = ".".join(["192", "168", "50", "7"])
@@ -72,6 +73,22 @@ class Checks(unittest.TestCase):
         self.assertFalse(ap.is_blanket_rule(rule({"type": "list", "operand": "list", "list": [py, cmd]})))
         self.assertEqual(len(ap.parse_json_stream(json.dumps(rule(py)) + "\n" + json.dumps(rule(cmd)))), 2)
 
+    def test_rsk02_compound_rules(self):
+        """A user or port limit alone still leaves an interpreter rule broad."""
+        def part(operand, data, kind="simple"):
+            return {"type": kind, "operand": operand, "data": data}
+
+        def blanket(*extra):
+            parts = [part("process.path", "/usr/bin/python3.12"), *extra]
+            return ap.is_blanket_rule({"enabled": True, "action": "allow", "duration": "always",
+                                       "operator": {"type": "list", "operand": "list", "list": parts}})
+        user, port = part("user.id", "1000"), part("dest.port", "443")
+        self.assertTrue(blanket(user))
+        self.assertTrue(blanket(user, port))
+        self.assertTrue(blanket(user, part("dest.host", ".*", "regexp")))
+        self.assertFalse(blanket(user, port, part("dest.host", r"^example\.com$", "regexp")))
+        self.assertFalse(blanket(user, part("dest.port", "53"), part("dest.ip", "127.0.0.53")))
+
     def rsk03(self, ufw, docker=None):
         def fake(cmd):
             return (0, docker) if "docker" in cmd else (0, ufw) if ufw else (1, "no sudo")
@@ -110,6 +127,16 @@ class Checks(unittest.TestCase):
                 return (2, "") if cmd[0] == "getent" else (0, v + extra)
             with mock.patch.object(ap, "run_cmd", fake):
                 self.assertEqual(ap.overall(ap.check_rsk04()), want)
+
+
+class Inventory(unittest.TestCase):
+    def test_user_timers(self):
+        out = ("  followup-radar-check.timer loaded active   waiting Daily check\n"
+               "\u25cf old-job.timer              loaded inactive dead    Old job\n")
+        with mock.patch.object(cmdb, "run_cmd", return_value=(0, out)):
+            found = cmdb.discover_user_timers()
+        self.assertEqual(found["followup-radar-check"]["version"], "active")
+        self.assertEqual(found["old-job"]["version"], "inactive")
 
 
 if __name__ == "__main__":

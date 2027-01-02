@@ -48,6 +48,9 @@ ALLOWED_SUDO_COMMANDS = {
 OPENSNITCH_CONFIG = Path("/etc/opensnitchd/default-config.json")
 OPENSNITCH_RULES = "/etc/opensnitchd/rules"
 INTERPRETER = re.compile(r"^(python[\d.]*|perl[\d.]*|curl|wget)$")
+# A rule for an interpreter is narrow only if it also limits one of these.
+NARROWING = {"process.command", "process.parent.path", "dest.host", "dest.ip", "dest.network"}
+MATCH_ALL = {"", ".*", "^.*$", "^.*", ".*$", ".+", "^.+$", "0.0.0.0/0", "::/0"}
 INTERPRETER_SAMPLES = ("/usr/bin/python3", "/usr/bin/python3.12", "/usr/bin/perl",
                        "/usr/bin/curl", "/usr/bin/wget")
 TRUSTED_INBOUND_INTERFACES = {"tailscale0", "lo"}
@@ -275,9 +278,14 @@ def _matches_interpreter(op: dict) -> bool:
     return bool(INTERPRETER.match(data.rsplit("/", 1)[-1]))
 
 
+def _narrows(op: dict) -> bool:
+    return op.get("operand") in NARROWING and str(op.get("data", "")).strip() not in MATCH_ALL
+
+
 def is_blanket_rule(rule: dict) -> bool:
-    """True for an enabled, permanent allow rule covering all traffic, or all
-    traffic from a general-purpose interpreter or download tool."""
+    """True for an enabled, permanent allow rule covering all traffic, or traffic
+    from a general-purpose interpreter or download tool with no limit on the
+    command or destination. A user or port alone does not make a rule narrow."""
     if not rule.get("enabled", True) or rule.get("action") != "allow" or rule.get("duration") != "always":
         return False
     op = rule.get("operator") or {}
@@ -285,7 +293,7 @@ def is_blanket_rule(rule: dict) -> bool:
         return True
     if op.get("type") == "list":
         parts = op.get("list") or []
-        return bool(parts) and all(_matches_interpreter(p) for p in parts)
+        return any(_matches_interpreter(p) for p in parts) and not any(_narrows(p) for p in parts)
     return _matches_interpreter(op)
 
 

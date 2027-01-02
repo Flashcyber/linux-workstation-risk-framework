@@ -1,8 +1,8 @@
 {
   "baseline_metadata": {
-    "baseline_id": "ZORIN-WKSTN-CMDB-v16",
+    "baseline_id": "ZORIN-WKSTN-CMDB-v17",
     "framework_alignment": ["NIST SP 800-53 CM-8", "NIST SP 800-53 CM-2", "CIS Linux Benchmark"],
-    "last_reviewed": "2026-12-27"
+    "last_reviewed": "2027-01-01"
   },
   "approved_cis": [
     {
@@ -13,6 +13,7 @@
       "criticality": "Critical",
       "owner": "System Owner / Security Engineer",
       "nist_control": "SC-7 / SC-7(5)",
+      "exceptions": ["EXC-001"],
       "description": "Stateful host firewall enforcing default-deny incoming and kill-switch egress policies."
     },
     {
@@ -84,6 +85,17 @@
       "owner": "System Owner / Security Engineer",
       "nist_control": "CP-9",
       "description": "Incremental file synchronization engine powering encrypted multi-tier drive backups."
+    },
+    {
+      "ci_id": "CI-OPS-02",
+      "name": "followup-radar-check",
+      "source_type": "systemd-user-timer",
+      "category": "Personal Reminder Automation",
+      "criticality": "Low",
+      "owner": "System Owner / Security Engineer",
+      "nist_control": "CM-8 / SC-7",
+      "exceptions": ["EXC-002", "EXC-003"],
+      "description": "Daily scheduled script that checks chosen web pages for changes, tracks follow-up dates and sends desktop alerts."
     }
   ]
 }

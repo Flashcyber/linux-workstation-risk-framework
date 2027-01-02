@@ -127,6 +127,25 @@ def discover_systemd() -> Dict[str, Dict[str, str]]:
     return inventory
 
 
+def discover_user_timers() -> Dict[str, Dict[str, str]]:
+    """Query the current user's systemd timers, which run scheduled personal jobs."""
+    rc, out = run_cmd(["systemctl", "--user", "list-units", "--type=timer", "--all", "--no-pager", "--no-legend"])
+    inventory: Dict[str, Dict[str, str]] = {}
+    if rc != 0:
+        return inventory
+    for line in out.splitlines():
+        parts = line.lstrip("● ").strip().split(None, 4)
+        if len(parts) >= 4 and parts[0].endswith(".timer"):
+            name = parts[0][:-len(".timer")]
+            inventory[name] = {
+                "name": name,
+                "source_type": "systemd-user-timer",
+                "version": parts[2],
+                "description": parts[4] if len(parts) == 5 else "Scheduled user job",
+            }
+    return inventory
+
+
 def main() -> None:
     repo_root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(
@@ -165,9 +184,10 @@ def main() -> None:
         "apt": apt_inv,
         "flatpak": flatpak_inv,
         "systemd": systemd_inv,
+        "systemd-user-timer": discover_user_timers(),
     }
 
-    # 1. Write Full Private Local CMDB CSV (All APT, Flatpak & Systemd CIs)
+    # 1. Write Full Private Local CMDB CSV (All APT, Flatpak, Systemd & User Timer CIs)
     local_path = Path(args.local_out)
     local_path.parent.mkdir(parents=True, exist_ok=True)
     local_fields = [
@@ -182,7 +202,7 @@ def main() -> None:
     with open(local_path, "w", newline="", encoding="utf-8") as f_loc:
         writer = csv.DictWriter(f_loc, fieldnames=local_fields)
         writer.writeheader()
-        for src_name in ("apt", "flatpak", "systemd"):
+        for src_name in sources:
             for ci_name in sorted(sources[src_name].keys()):
                 item = sources[src_name][ci_name]
                 writer.writerow({
@@ -209,6 +229,7 @@ def main() -> None:
         "nist_control",
         "baseline_status",
         "version_posture",
+        "exceptions",
         "description",
     ]
 
@@ -223,7 +244,7 @@ def main() -> None:
             discovered = sources.get(src, {}).get(name)
 
             if discovered:
-                if src == "systemd" and discovered["version"] != "active":
+                if src.startswith("systemd") and discovered["version"] != "active":
                     status = f"DRIFT (state={discovered['version']})"
                     drift_count += 1
                 else:
@@ -231,7 +252,7 @@ def main() -> None:
                     compliant_count += 1
                 ver_posture = (
                     discovered["version"]
-                    if src == "systemd"
+                    if src.startswith("systemd")
                     else abstract_version(discovered["version"])
                 )
             else:
@@ -250,6 +271,7 @@ def main() -> None:
                 "nist_control": ci["nist_control"],
                 "baseline_status": status,
                 "version_posture": ver_posture,
+                "exceptions": " ".join(ci.get("exceptions", [])),
                 "description": sanitize_text(ci["description"], username, hostname),
             })
 

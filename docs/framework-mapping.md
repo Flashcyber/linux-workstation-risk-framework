@@ -16,7 +16,7 @@ This page shows which framework outcomes and controls my work supports, where it
 | :--- | :--- | :--- | :--- |
 | RSK-01: scripts and admin rights | **PR.AA-05** Permissions follow least privilege | Supports | Passwordless admin access is limited to three exact commands, and the audit checks it |
 | RSK-02: application firewall | **PR.IR-01** Networks are protected from unauthorized access and use | Supports | Programs can't go online unless a rule or prompt allows them |
-| RSK-02: firewall exceptions | **ID.RA-07** Changes and exceptions are assessed, recorded and tracked | Working on | Two broad exceptions were approved with no owner, reason or review date ([case study](case-study-audit-accuracy.md)) |
+| RSK-02: firewall exceptions | **ID.RA-07** Changes and exceptions are assessed, recorded and tracked | Partial | Each exception now has an owner, reason and review date ([exception log](exception-log.md)), but no review has come due yet |
 | RSK-03: inbound firewall rules | **PR.IR-01** Networks are protected from unauthorized access and use | Supports | Inbound traffic is denied by default, and the audit flags rules open to any source |
 | RSK-04: VPN routing | **PR.DS-02** Data in transit is protected | Partial | The audit checks for leftover bypass settings, but doesn't inspect live traffic |
 | RSK-05: disk encryption | **PR.DS-01** Data at rest is protected | Partial | Encryption protects confidentiality. This check doesn't cover integrity or availability |
@@ -35,7 +35,7 @@ This page shows which framework outcomes and controls my work supports, where it
 | :--- | :--- | :--- | :--- |
 | RSK-01: scripts and admin rights | **A.8.2** Privileged access rights | Supports | Passwordless admin access is limited to three exact commands, and the audit checks it |
 | RSK-02: application firewall | **A.8.20** Networks security | Supports | Programs can't go online unless a rule or prompt allows them |
-| RSK-02: firewall exceptions | **A.8.32** Change management | Working on | Two broad exceptions were approved with no recorded reason or review date ([case study](case-study-audit-accuracy.md)) |
+| RSK-02: firewall exceptions | **A.8.32** Change management | Partial | Permanent exceptions are now recorded and approved ([exception log](exception-log.md)), but other changes don't follow a formal process |
 | RSK-03: inbound firewall rules | **A.8.20** Networks security | Supports | Inbound traffic is denied by default, and the audit flags rules open to any source |
 | RSK-04: VPN routing | **A.8.20** Networks security | Partial | The audit checks for leftover bypass settings, but doesn't inspect live traffic |
 | RSK-05: disk encryption | **A.8.24** Use of cryptography | Partial | Disks are encrypted, but I have no written rules for managing keys |
@@ -43,7 +43,7 @@ This page shows which framework outcomes and controls my work supports, where it
 | Tests on every push | **A.8.29** Security testing in development and acceptance | Partial | Tests cover the audit logic, not every script or a full security review |
 | Software inventory | **A.5.9** Inventory of information and other associated assets | Partial | Tracks selected key components, not information assets |
 | Configuration baseline | **A.8.9** Configuration management | Partial | Detects drift, but reviews aren't on a fixed schedule |
-| Risk register | **Clause 6.1.2** Information security risk assessment | Partial | Risks have owners and scores, but I haven't written down which ratings are acceptable |
+| Risk register | **Clause 6.1.2** Information security risk assessment | Partial | Risks have owners, scores and a written [acceptance rule](exception-log.md#risk-acceptance-rule), but the assessment hasn't been repeated on a schedule yet |
 | Audit rebuild | **Clause 10.2** Nonconformity and corrective action | Partial | The cause was found, fixed and retested, but there is no formal corrective action record |
 
 **Not covered:** most of ISO 27001. Clauses 4 to 10 describe a management system for an organization, which one workstation isn't, and there is no Statement of Applicability. I also don't claim **A.5.35** (independent review), because I audit my own work, or **A.8.13** (backup), because I haven't tested a full restore.
@@ -65,10 +65,9 @@ The AI RMF covers risks from AI systems. My workstation controls aren't AI, so I
 
 ## What I plan to close next
 
-1. **Firewall exceptions (ID.RA-07, A.8.32):** keep a short log with an owner, reason and review date for each permanent exception.
+1. **Exception reviews (ID.RA-07, A.8.32):** complete the first review of every open exception by 2027-04-01.
 2. **Prompt injection (MEASURE 2.7):** run a harmless test, such as a file with a hidden instruction, and record what the AI tool does.
 3. **AI risks (MANAGE 1.3):** score them with the same method as the workstation risks.
-4. **Risk acceptance (Clause 6.1.2):** write down which residual ratings I accept, and who decides.
 
 ## Sources
 

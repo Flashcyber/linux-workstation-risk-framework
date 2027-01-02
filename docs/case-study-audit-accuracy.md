@@ -42,7 +42,7 @@ I ran the audit again and all six controls passed.
 
 - **Test the control test.** An audit that can't fail isn't evidence.
 - **"Not tested" is a result.** Reporting it as a pass hides risk from the people relying on the report.
-- **Hardening drifts.** One quick approval can undo a control. Permanent exceptions need an owner, a reason and a review date.
+- **Hardening drifts.** One quick approval can undo a control. Permanent exceptions need an owner, a reason and a review date. I now keep them in an [exception log](exception-log.md).
 - **Check the theory against the evidence.** My first explanation sounded reasonable, and a timestamp proved it wrong.
 
 ## Limits
